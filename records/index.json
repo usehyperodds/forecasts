@@ -1,6 +1,15 @@
 {
   "days": [
     {
+      "day": "2026-12-02",
+      "count": 1,
+      "root": "5b5d24533d038b1c38e9f1fc67670465682943b51998a0bb520df4c767875cdc",
+      "sha256": "cbd63083051714714d49bc7ab296ea3744fdd6675a45b3e57995b2a43bc5be02",
+      "bytes": 597,
+      "closedAt": "2026-12-03T00:05:15.529Z",
+      "url": "https://api.usehyperodds.com/forecasts/records/2026-12-02.jsonl"
+    },
+    {
       "day": "2026-12-01",
       "count": 8,
       "root": "d59a8f81d0ec9bf03c1c242c11dcf4828ed61b0902f4b29f9bcc530bfd7410a0",
