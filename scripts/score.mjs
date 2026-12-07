@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Rebuilds board.json from the verified records and Hyperliquid's settlements, kept in
-// settlements.json. Hyperliquid is asked about unsettled outcomes, and again about those in the
-// newest records. --compare exits 1 when the API's board differs, and 3 when the only cause is that
-// the two boards used different settlements.
+// settlements.json, leaving out forecasts under known keys. Hyperliquid is asked about unsettled
+// outcomes, and again about those in the newest records. --compare exits 1 when the API's board
+// differs, and 3 when the only cause is that the two boards used different settlements.
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -11,12 +11,13 @@ import { isDeepStrictEqual } from "node:util";
 import { cliArgs } from "./lib/cli.mjs";
 import { fetchJson } from "./lib/http.mjs";
 import { firstDifference } from "./lib/record.mjs";
-import { board as buildBoard, outcomeBps, outcomesToAsk } from "./lib/score.mjs";
+import { boardLines, board as buildBoard, outcomeBps, outcomesToAsk } from "./lib/score.mjs";
 import { loadRecords, verifyRecords } from "./lib/verify.mjs";
 
 const USAGE = `usage: node scripts/score.mjs [--root <dir>] [--hl <url>] [--offline] [--refetch] [--compare <url>]
 
 Rebuilds board.json from the verified records and Hyperliquid's settlements, kept in settlements.json.
+Forecasts under a known key (SPEC.md, Known keys) are left out.
 
   --root <dir>      the directory holding records/ and settlements.json (default: this repository)
   --hl <url>        Hyperliquid's info endpoint (default: $HL_INFO_URL, else https://api.hyperliquid.xyz/info)
@@ -190,10 +191,13 @@ if (!values.offline) {
 
 const rebuilt = buildBoard(verified, new Map(Object.entries(cache).map(([o, f]) => [Number(o), f])));
 await writeJson(join(root, "board.json"), rebuilt);
-const outcomes = new Set(verified.flatMap((d) => d.lines.map((l) => l.outcome))).size;
+const scored = boardLines(verified);
+const outcomes = new Set(scored.map((l) => l.outcome)).size;
 console.log(
   `board.json: ${rebuilt.total} forecasters, ${outcomes} outcomes (${rebuilt.settled} settled, settlementsRoot ${rebuilt.settlementsRoot}), through ${rebuilt.through ?? "no record yet"}`,
 );
+const left = verified.reduce((n, d) => n + d.lines.length, 0) - scored.length;
+if (left > 0) console.log(`left out ${left} ${left === 1 ? "forecast" : "forecasts"} under known keys (SPEC.md, Known keys)`);
 
 if (values.compare) {
   let result;

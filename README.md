@@ -191,6 +191,17 @@ The board labels a record early while fewer than 50 of its resolved forecasts ha
 below the rest, and every row shows its counts. The label is a minimum count, not a test of skill: among records
 past it, the rank itself allows for luck, through the standard error in `skillFairLow`.
 
+## Keys anyone can sign with
+
+Some private keys are public, so anyone can sign as their addresses and a forecast under one says nothing about
+who made it. The spec calls them [known keys](SPEC.md#known-keys) and lists all 37 addresses: the keys 1, 2 and 3,
+each hex digit from 1 to e repeated 64 times, and the 20 default accounts of Hardhat and Anvil.
+
+Hyperodds refuses new forecasts from a known key. Forecasts recorded before it began refusing them stay in the
+daily records, and `verify` checks them like any other line. The board leaves them out: `score` drops their lines
+before it scores anything, so they have no row and no part in the baselines, `settled` or `settlementsRoot`.
+`scripts/lib/known-keys.mjs` holds the list, and a test derives every address from its key.
+
 ## Limits
 
 - **Anyone can make many addresses.** A forecaster is an address, and addresses are free. Among many of them, a

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { digest } from "../../scripts/lib/eip712.mjs";
 import { formatLine, merkleRoot, sha256 } from "../../scripts/lib/record.mjs";
-import { addressOf, key, sign } from "../keys.mjs";
+import { addressOf, devAccount, key, repeated, sign } from "../keys.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 
@@ -178,7 +178,7 @@ await variant("reordered-key", (t) =>
 );
 
 // The scoring set: six forecasters over 60 outcomes on two days, with replacements, a draw, missing
-// lines and unsettled outcomes.
+// lines and unsettled outcomes, and three known keys the board leaves out.
 let seed = 20261122;
 const rand = (lo, hi) => {
   seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -200,15 +200,20 @@ const file = (k, os, acceptedAt, p) => {
       submissions.push({ key: key(k), cutoff, acceptedAt, single: false, entries: mine.slice(i, i + 25).map((o) => quote(o, p(o))) });
   }
 };
-file(2, outcomes.slice(0, 56), "2026-10-21T08:15:30.100Z", () => rand(500, 9500));
-file(3, [1001, 1002, 1005, 1010, 1020, 1033, 1058], "2026-10-21T09:00:00.000Z", () => rand(1000, 9000));
+file(12, outcomes.slice(0, 56), "2026-10-21T08:15:30.100Z", () => rand(500, 9500));
+file(13, [1001, 1002, 1005, 1010, 1020, 1033, 1058], "2026-10-21T09:00:00.000Z", () => rand(1000, 9000));
 file(4, outcomes.slice(20, 30), "2026-10-21T09:30:00.000Z", (o) => market.get(o).fair ?? 5000);
 file(5, [1008, 1019, 1030, 1041], "2026-10-21T10:00:00.000Z", () => rand(2000, 8000));
 file(6, [1058, 1059], "2026-10-21T10:30:00.000Z", () => 5000);
 for (const k of [7, 8]) file(k, [1012, 1013, 1014], "2026-10-21T11:00:00.000Z", (o) => 3000 + o);
 // Replacements: the later forecast counts, even when the market's cutoff moved to another day.
-submissions.push({ key: key(3), cutoff: cutoffOf(1002), acceptedAt: "2026-10-21T15:45:00.000Z", entries: [quote(1002, 9100)] });
-submissions.push({ key: key(3), cutoff: "2026-10-23T09:30:00.000Z", acceptedAt: "2026-10-21T16:00:00.000Z", entries: [quote(1010, 1200)] });
+submissions.push({ key: key(13), cutoff: cutoffOf(1002), acceptedAt: "2026-10-21T15:45:00.000Z", entries: [quote(1002, 9100)] });
+submissions.push({ key: key(13), cutoff: "2026-10-23T09:30:00.000Z", acceptedAt: "2026-10-21T16:00:00.000Z", entries: [quote(1010, 1200)] });
+// Known keys: key 1 on outcomes others hold, 0x11…11 on 1057, which settles and no one else holds,
+// and Anvil's account 0 on 1012. None of it may reach a row, a baseline or the settlements.
+file(1, outcomes.slice(0, 10), "2026-10-21T17:00:00.000Z", () => rand(500, 9500));
+submissions.push({ key: repeated("1"), cutoff: cutoffOf(1057), acceptedAt: "2026-10-21T17:30:00.000Z", entries: [quote(1057, 9900)] });
+submissions.push({ key: devAccount(0), cutoff: cutoffOf(1012), acceptedAt: "2026-10-21T18:00:00.000Z", entries: [quote(1012, 100)] });
 
 const scoring = linesOf(submissions);
 await writeRecords(join(here, "scoring"), byDay(scoring, CLOSED));

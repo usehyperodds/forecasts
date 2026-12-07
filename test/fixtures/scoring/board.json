@@ -34,7 +34,7 @@
   "rows": [
     {
       "rank": 1,
-      "forecaster": "0x2b5ad5c4795c026514f8317c7a215e218dccd6cf",
+      "forecaster": "0xdbc23ae43a150ff8884b02cea117b22d1c3b9796",
       "n": 56,
       "brier": 0.3439,
       "nFair": 51,
@@ -82,7 +82,7 @@
     },
     {
       "rank": 5,
-      "forecaster": "0x6813eb9362372eef6200f3b1dbc3f819671cba69",
+      "forecaster": "0x68e527780872cda0216ba0d8fbd58b67a5d5e351",
       "n": 6,
       "brier": 0.386577,
       "nFair": 6,

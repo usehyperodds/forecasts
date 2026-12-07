@@ -1,3 +1,4 @@
+import { isKnownKey } from "./known-keys.mjs";
 import { sha256 } from "./record.mjs";
 
 export const EARLY_UNDER = 50;
@@ -188,12 +189,19 @@ export function settlementsUsed(lines, settlements) {
   return { settled: used.length, settlementsRoot: sha256(Buffer.from(text)).toString("hex") };
 }
 
+/** The lines the board scores: every line of the verified days but those under a known key. */
+export function boardLines(days) {
+  return days.flatMap((d) => d.lines).filter((l) => !isKnownKey(l.forecaster));
+}
+
 /**
  * The board in the shape of GET /forecasts/board, every row included, from verified days (oldest
- * first) and settlements (outcome id → settleFraction as Hyperliquid answers it).
+ * first) and settlements (outcome id → settleFraction as Hyperliquid answers it). Known keys are
+ * left out before anything else, so they make no row, count toward no baseline and add nothing to
+ * `settled` or `settlementsRoot`.
  */
 export function board(days, settlements) {
-  const lines = days.flatMap((d) => d.lines);
+  const lines = boardLines(days);
   const results = new Map();
   for (const [o, f] of settlements) {
     const bps = outcomeBps(f);

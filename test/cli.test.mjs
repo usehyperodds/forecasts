@@ -267,8 +267,10 @@ describe("score", () => {
   test("score asks about each outcome, then again about those in the newest records", async () => {
     const want = await readFile(join(fixtures, "scoring", "board.json"), "utf8");
     let out = await score();
-    assert.match(out.stdout, /asked Hyperliquid about 58 outcomes: 56 newly settled, 0 confirmed, 2 not yet/);
-    assert.equal(asked.length, 58);
+    assert.match(out.stdout, /asked Hyperliquid about 59 outcomes: 57 newly settled, 0 confirmed, 2 not yet/);
+    assert.equal(asked.length, 59);
+    assert.match(out.stdout, /board\.json: 6 forecasters, 58 outcomes \(56 settled, /);
+    assert.match(out.stdout, /left out 12 forecasts under known keys/);
     assert.equal(await readFile(join(root, "board.json"), "utf8"), want);
     assert.equal(
       await readFile(join(root, "settlements.json"), "utf8"),
@@ -278,7 +280,7 @@ describe("score", () => {
     // Both records are among the newest three, so every outcome is asked again.
     asked.length = 0;
     out = await score();
-    assert.match(out.stdout, /asked Hyperliquid about 58 outcomes: 0 newly settled, 56 confirmed, 2 not yet/);
+    assert.match(out.stdout, /asked Hyperliquid about 59 outcomes: 0 newly settled, 57 confirmed, 2 not yet/);
 
     asked.length = 0;
     await score("--offline");

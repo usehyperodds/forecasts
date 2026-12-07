@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import {
   board,
+  boardLines,
   countedLines,
   isqrt,
   lowerBound,
@@ -16,7 +17,8 @@ import {
   scoreForecast,
 } from "../scripts/lib/score.mjs";
 import { loadRecords, verifyRecords } from "../scripts/lib/verify.mjs";
-import { addressOf, key } from "./keys.mjs";
+import { isKnownKey } from "../scripts/lib/known-keys.mjs";
+import { addressOf, devAccount, key, repeated } from "./keys.mjs";
 
 const scoring = fileURLToPath(new URL("fixtures/scoring/", import.meta.url));
 
@@ -169,8 +171,8 @@ test("the known board's rows follow the spec", async () => {
   assert.equal(b.through, "2026-10-23");
   assert.equal(b.records, 2);
   // 51 resolved forecasts with a fair line: ranked first, not early, though its skill is below every early row's.
-  assert.deepEqual([row(2).rank, row(2).nFair, row(2).early], [1, 51, false]);
-  assert.ok(b.rows.some((r) => r.early && r.skillFair > row(2).skillFair));
+  assert.deepEqual([row(12).rank, row(12).nFair, row(12).early], [1, 51, false]);
+  assert.ok(b.rows.some((r) => r.early && r.skillFair > row(12).skillFair));
   // Copying the fair line scores exactly 0 over it.
   assert.equal(row(4).skillFair, 0);
   // No fair line on any of its forecasts: skillFair is null and ranks last.
@@ -181,13 +183,13 @@ test("the known board's rows follow the spec", async () => {
   // Only unsettled outcomes: no row.
   assert.equal(row(6), undefined);
   // Replaced forecasts count once, the latest; the unsettled 1058 counts toward nothing.
-  assert.equal(row(3).n, 6);
+  assert.equal(row(13).n, 6);
 });
 
 test("the latest forecast counts, across records", async () => {
   const { days, results } = await fixture();
   const lines = days.flatMap((d) => d.lines);
-  const b3 = addressOf(key(3));
+  const b3 = addressOf(key(13));
   const on1010 = lines.filter((l) => l.forecaster === b3 && l.outcome === 1010);
   assert.deepEqual(
     on1010.map((l) => [l.cutoff.slice(0, 10), l.probabilityBps]),
@@ -214,7 +216,7 @@ test("baseline rows pool every counted, resolved forecast", async () => {
 test("the board names its settlements: count and root over the counted outcomes", async () => {
   const { days, settlements } = await fixture();
   const b = board(days, settlements);
-  const counted = new Set(days.flatMap((d) => d.lines.map((l) => l.outcome)));
+  const counted = new Set(boardLines(days).map((l) => l.outcome));
   const used = [...settlements.keys()].filter((o) => counted.has(o)).sort((a, b) => a - b);
   const text = used.map((o) => `${o}:${settlements.get(o)}\n`).join("");
   assert.equal(b.settled, 56);
@@ -232,6 +234,27 @@ test("the board names its settlements: count and root over the counted outcomes"
     "established",
     "rows",
   ]);
+});
+
+test("known keys are left out before scoring: no row, no baseline count, no settlement", async () => {
+  const { days, settlements, results } = await fixture();
+  const lines = days.flatMap((d) => d.lines);
+  const known = [key(1), repeated("1"), devAccount(0)].map(addressOf);
+  for (const a of known) assert.ok(lines.some((l) => l.forecaster === a), `the fixture has lines under ${a}`);
+  assert.deepEqual([...new Set(lines.filter((l) => isKnownKey(l.forecaster)).map((l) => l.forecaster))].sort(), known.sort());
+
+  const b = board(days, settlements);
+  assert.ok(b.rows.every((r) => !isKnownKey(r.forecaster)));
+  const without = days.map((d) => ({ ...d, lines: d.lines.filter((l) => !isKnownKey(l.forecaster)) }));
+  assert.deepEqual(board(without, settlements), b);
+
+  // Counted, the same lines would add rows, move the baselines and add 1057, which only 0x11…11 holds.
+  const counted = scoreBoard(lines, results);
+  assert.equal(counted.rows.length, b.rows.length + 3);
+  assert.notDeepEqual(counted.baselines, b.baselines);
+  assert.equal(settlements.get(1057), "1.0");
+  assert.ok(!boardLines(days).some((l) => l.outcome === 1057));
+  assert.equal(b.settled, 56);
 });
 
 test("a settlement no counted forecast uses, or an unreadable one, is not in the root", async () => {
