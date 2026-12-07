@@ -5,8 +5,13 @@ are built to it; a change here is a new revision of the spec.
 
 ## Revision
 
-This is **spec revision 4**, from 2026-11-27, made before any daily record had closed. From revision 3 it
-changes:
+This is **spec revision 5**, from 2026-12-07. From revision 4 it changes:
+
+- **Known keys**: a forecaster whose private key is public (Known keys) is refused as `known_key` (403), and a
+  draft naming one too. Forecasts such an address holds stay in the daily records and its record, which answers
+  `knownKey: true`; the board leaves them out, so a rebuild drops their lines before scoring.
+
+Spec revision 4, from 2026-11-27, made before any daily record had closed, changed from revision 3:
 
 - **Message version 1 retired**: a submission whose message names no market is refused as `version_2_required`
   (400) before its signature is read. Every forecast is signed as message version 2, and every line of a daily
@@ -202,6 +207,62 @@ letter case (an all-capitals address signs as its lowercase form).
 - It is **resolved** once Hyperliquid settles its outcome. The board counts only resolved forecasts that are in a
   closed daily record, so every row can be rebuilt from the published records and Hyperliquid's public data.
 
+## Known keys
+
+Some private keys are public, so anyone can sign as their addresses and a forecast under one says nothing about
+who made it. These are the **known keys**: the private keys 1, 2 and 3; each hex digit from 1 to e repeated 64
+times (`0xff…ff` is above the curve order, so no key); and the 20 default accounts of Hardhat and Anvil, indexes 0
+to 19 of the mnemonic `test test test test test test test test test test test junk` on the path
+`m/44'/60'/0'/0/<index>`.
+
+- A submission whose `forecaster` is a known key is refused as `known_key`, once its signature has checked and it
+  isn't a message recorded before (that one still answers `200` with its first answer). A draft naming one as
+  `forecaster` is refused the same way.
+- Forecasts recorded under a known key before revision 5 stay in their daily records and in the address's
+  record, which answers `knownKey: true`. The board leaves them out: their lines make no row, count toward no
+  baseline and add no settlement to `settled` or `settlementsRoot`. A rebuild drops every line whose `forecaster`
+  is below before anything else.
+
+| Key | Address |
+|---|---|
+| `0x00…01` | `0x7e5f4552091a69125d5dfcb7b8c2659029395bdf` |
+| `0x00…02` | `0x2b5ad5c4795c026514f8317c7a215e218dccd6cf` |
+| `0x00…03` | `0x6813eb9362372eef6200f3b1dbc3f819671cba69` |
+| `0x11…11` | `0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a` |
+| `0x22…22` | `0x1563915e194d8cfba1943570603f7606a3115508` |
+| `0x33…33` | `0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb` |
+| `0x44…44` | `0x7564105e977516c53be337314c7e53838967bdac` |
+| `0x55…55` | `0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9` |
+| `0x66…66` | `0xdb2430b4e9ac14be6554d3942822be74811a1af9` |
+| `0x77…77` | `0xae72a48c1a36bd18af168541c53037965d26e4a8` |
+| `0x88…88` | `0x62f94e9ac9349bccc61bfe66ddade6292702ecb6` |
+| `0x99…99` | `0x0d8e461687b7d06f86ec348e0c270b0f279855f0` |
+| `0xaa…aa` | `0x8fd379246834eac74b8419ffda202cf8051f7a03` |
+| `0xbb…bb` | `0x88f9b82462f6c4bf4a0fb15e5c3971559a316e7f` |
+| `0xcc…cc` | `0xe8acf143afbf8b1371a20ea934d334180190eac1` |
+| `0xdd…dd` | `0xa84585fb6728f413d4d89ec972c45e94686bf38e` |
+| `0xee…ee` | `0x46a23e25df9a0f6c18729dda9ad1af3b6a131160` |
+| Test mnemonic, index 0 | `0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266` |
+| index 1 | `0x70997970c51812dc3a010c7d01b50e0d17dc79c8` |
+| index 2 | `0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc` |
+| index 3 | `0x90f79bf6eb2c4f870365e785982e1f101e93b906` |
+| index 4 | `0x15d34aaf54267db7d7c367839aaf71a00a2c6a65` |
+| index 5 | `0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc` |
+| index 6 | `0x976ea74026e726554db657fa54763abd0c3a0aa9` |
+| index 7 | `0x14dc79964da2c08b23698b3d3cc7ca32193d9955` |
+| index 8 | `0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f` |
+| index 9 | `0xa0ee7a142d267c1f36714e4a8f75612f20a79720` |
+| index 10 | `0xbcd4042de499d14e55001ccbb24a551f3b954096` |
+| index 11 | `0x71be63f3384f5fb98995898a86b02fb2426c5788` |
+| index 12 | `0xfabb0ac9d68b0b445fb7357272ff202c5651694a` |
+| index 13 | `0x1cbd3b2770909d4e10f157cabc84c7264073c9ec` |
+| index 14 | `0xdf3e18d64bc6a983f673ab319ccae4f1a57c7097` |
+| index 15 | `0xcd3b766ccdd6ae721141f452c550ca635964ce71` |
+| index 16 | `0x2546bcd3c84621e976d8185a91a922ae77ecec30` |
+| index 17 | `0xbda5747bfd65f08deb54cb465eb87d40e51b197e` |
+| index 18 | `0xdd2fd4581271e230360230f9337d5c0430bf44c0` |
+| index 19 | `0x8626f6940e2eb28930efb4cef49b2d1f2c9c1199` |
+
 ## Recorded with each forecast
 
 At acceptance the server records, from its own live state at that moment:
@@ -235,6 +296,7 @@ them without CORS. Every refusal is:
 | 400 | `duplicate_outcome` | an outcome appears twice in one batch |
 | 400 | `stale_time` | `time` is outside the window above |
 | 401 | `bad_signature` | the signature isn't 65 bytes, has a high `s`, or doesn't recover to `forecaster` |
+| 403 | `known_key` | `forecaster` is a known key (Known keys): anyone can sign as it |
 | 404 | `not_found` | no such draft, address or record day (an impossible date included), and any other path under `/forecasts`, with any method |
 | 409 | `replayed` | this forecaster already used this nonce |
 | 409 | `draft_mismatch` | `draft` names a draft for other forecasts or another wallet |
@@ -249,6 +311,7 @@ them without CORS. Every refusal is:
 | 429 | `day_full` | 500,000 forecasts are recorded with cutoffs on that UTC day, or the forecaster has no forecast in a closed daily record and such forecasters have recorded 75,000 for that day between them; no `retry-after` |
 | 500 | `internal` | `Something went wrong on our side. Try again in a minute.` |
 | 503 | `loading` | markets are still loading after a restart |
+| 503 | `unavailable` | Postgres can't be reached: `The database is not reachable right now. Try again in a minute.` |
 
 Limits, all per UTC day or per rolling window as named. An IPv6 address counts by its /48:
 
@@ -317,7 +380,9 @@ message recorded before, with the same body as then):
 }
 ```
 
-`replaces` is the id of the forecast this one replaced (same forecaster and outcome), or null.
+`replaces` is the id of the forecast this one replaced (same forecaster and outcome), or null. The example's
+forecaster is the test key `0x00…01`, a known key, so Hyperodds refuses it as `known_key`: sign with a key of
+your own.
 
 ### `POST /forecasts/drafts`: a sign link for a wallet to sign
 
@@ -429,6 +494,7 @@ the submission's `message`.
 ```json
 {
   "forecaster": "0x…",
+  "knownKey": false,
   "summary": { "rank": 3, "n": 12, "brier": 0.2011, "nFair": 12, "skillFair": -0.0042, "skillFairLow": -0.0391, "nMarket": 12, "skillMarket": 0.0018, "early": true },
   "pending": 4,
   "pendingMarkets": 3,
@@ -447,8 +513,9 @@ the submission's `message`.
 
 Only forecasts past their cutoff are listed, newest cutoff first. `pending` counts the rest, and `pendingMarkets`
 the markets they are on (a revision is a second forecast on the same market). `summary` is the forecaster's board
-row (null with no resolved forecast in a closed record). `replaced` is true when a later-signed published forecast
-on the same market counts instead; `revision` when an earlier-signed published forecast on the same market came
+row (null with no resolved forecast in a closed record, and always null when `knownKey` is true). `knownKey` is
+true for a known key (Known keys): its forecasts are listed like any other's, but the board leaves it out.
+`replaced` is true when a later-signed published forecast on the same market counts instead; `revision` when an earlier-signed published forecast on the same market came
 before this one. `recorded` is true once the forecast's day has closed. `result` and `score` are null until the
 outcome settles; `score.brierFair` and `skillFair` are null without `fairBps`, `brierMarket` and `skillMarket`
 without `midBps`. `title` and `sides` are the deployer's own text, passed through as data. An address with only
@@ -532,7 +599,8 @@ Example: p = 6200, f = 5810, m = 6050, o = 10000 gives B = 0.1444, Bf = 0.175561
 fair line 0.031161, skill over the market 0.011625.
 
 A forecaster's row, over their counted (latest per outcome) forecasts that are resolved and in closed records. The
-board has a row for every forecaster with at least one.
+board has a row for every forecaster with at least one, known keys excepted: their lines are left out before
+anything below, baselines and settlements included.
 
 | Field | Definition |
 |---|---|
@@ -593,17 +661,20 @@ object covering all three statuses, so a client that checks structured content a
 SDK's `Client.callTool` does, gets a refusal back as a result. No argument is ignored: an argument `odds_forecast`
 doesn't take, a key `signed` or an entry doesn't have, and `signed` given with `forecasts` or `forecaster` are all
 refused as `invalid_request`, the sentence naming what was wrong. The read tools refuse an argument they don't take
-by name (`odds_leaderboard takes limit and offset, not page.`), and `odds_forecast_record` an address that isn't
-one with the same sentence as HTTP. Only arguments of the wrong JSON type (a string for `forecasts`, say), and
+by name, before the call is counted (`odds_leaderboard doesn't take page; it takes limit and offset.`), and
+`odds_forecast_record` an address that isn't one with the same sentence as HTTP. Only arguments of the wrong JSON type (a string for `forecasts`, say), and
 `limit` or `offset` out of range on the read tools, are refused by the MCP layer itself, as a tool error
 `MCP error -32602: Input validation error: Invalid arguments for tool <tool>: …`. The read tools never refuse with
 a code: an error there is a tool error with text only, without `structuredContent`.
 
-**`odds_forecast_record`**: read-only. Input `{ address, limit?: 1..100 (default 20), offset?, draft?, claim? }`.
-Answers the `GET /forecasts/address/<address>` body. An address with no forecast at all, which HTTP answers 404, answers
-`summary: null, total: 0, pending: 0, pendingMarkets: 0`. With `draft` it also answers `draft`: that draft's status,
-as `GET /forecasts/drafts/<draft>`, its `signer` shown when `claim` is the draft's. A draft that doesn't exist is a tool error, `This sign link doesn't exist.`, where
-HTTP answers 404.
+**`odds_forecast_record`**: read-only. Input `{ address?, limit?: 1..100 (default 20), offset?, draft?, claim? }`,
+with `address`, `draft` or both. Answers the `GET /forecasts/address/<address>` body. An address with no forecast at all, which HTTP answers 404, answers
+`summary: null, total: 0, pending: 0, pendingMarkets: 0` and its `knownKey`. With `knownKey` true it also answers
+`note`, a sentence saying the address's private key is public. With `draft` it also answers `draft`: that draft's status,
+as `GET /forecasts/drafts/<draft>`, its `signer` shown when `claim` is the draft's. Whoever was shown a sign link
+signs it, so an agent may know the draft and not the address: `draft` without `address` answers `{ draft }` alone.
+With neither, it answers `Give the forecaster's address, or a draft from odds_forecast to see whether it was
+signed.` A draft that doesn't exist is a tool error, `This sign link doesn't exist.`, where HTTP answers 404.
 
 **`odds_leaderboard`**: read-only. Input `{ limit?: 1..100 (default 20), offset? }`. Answers the
 `GET /forecasts/board` body.
