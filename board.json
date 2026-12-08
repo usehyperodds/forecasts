@@ -1,39 +1,51 @@
 {
-  "asOf": "2026-12-07T00:05:30.481Z",
-  "through": "2026-12-06",
-  "records": 5,
-  "settled": 9,
-  "settlementsRoot": "bdeff45853dd738fdfbbff7897f656fe023abd87dd7f92f38e195b117c807587",
+  "asOf": "2026-12-08T00:05:14.077Z",
+  "through": "2026-12-07",
+  "records": 6,
+  "settled": 19,
+  "settlementsRoot": "2c211ef130f5b68e48bf23ce2b1724a19d51f64ff1fee51f8c03d7b0b7df7791",
   "baselines": [
     {
       "key": "fair",
       "label": "Hyperodds fair line",
-      "n": 1,
-      "brier": 0.011449,
-      "nFair": 1,
+      "n": 11,
+      "brier": 0.173461,
+      "nFair": 11,
       "skillFair": 0,
       "skillFairLow": null,
-      "nMarket": 1,
-      "skillMarket": -0.006465
+      "nMarket": 8,
+      "skillMarket": 0.029598
     },
     {
       "key": "market",
       "label": "Market price",
-      "n": 11,
-      "brier": 0.111912,
-      "nFair": 1,
-      "skillFair": 0.006465,
+      "n": 18,
+      "brier": 0.152353,
+      "nFair": 8,
+      "skillFair": -0.029598,
       "skillFairLow": null,
-      "nMarket": 11,
+      "nMarket": 18,
       "skillMarket": 0
     }
   ],
-  "total": 4,
-  "resolved": 11,
+  "total": 5,
+  "resolved": 21,
   "established": 0,
   "rows": [
     {
       "rank": 1,
+      "forecaster": "0x35398a75370018dbd553ea168a308b3934588c72",
+      "n": 10,
+      "brier": 0.200671,
+      "nFair": 10,
+      "skillFair": -0.011008,
+      "skillFairLow": -0.040482,
+      "nMarket": 7,
+      "skillMarket": 0.017122,
+      "early": true
+    },
+    {
+      "rank": 2,
       "forecaster": "0x03310c2ec208aceeb6387ca59a832bbac3d9cbdc",
       "n": 1,
       "brier": 0.25,
@@ -45,7 +57,7 @@
       "early": true
     },
     {
-      "rank": 2,
+      "rank": 3,
       "forecaster": "0x09b978d8a01f2bac8d22780bf8357bfac78696f3",
       "n": 8,
       "brier": 0.2455,
@@ -57,7 +69,7 @@
       "early": true
     },
     {
-      "rank": 3,
+      "rank": 4,
       "forecaster": "0x11fc480b24d1c27717d32ee8e0a6525ee9c2fad0",
       "n": 1,
       "brier": 0.249201,
@@ -69,7 +81,7 @@
       "early": true
     },
     {
-      "rank": 4,
+      "rank": 5,
       "forecaster": "0x3a2ce4de1dff7cf970bd8827d393bc8a16c8c2ff",
       "n": 1,
       "brier": 0.1225,
