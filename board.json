@@ -1,9 +1,9 @@
 {
-  "asOf": "2026-12-17T00:05:49.548Z",
-  "through": "2026-12-16",
-  "records": 7,
-  "settled": 29,
-  "settlementsRoot": "00aa558badde972bc00a2c5a4edcede83b48ac97de35f28653364fe38e2af185",
+  "asOf": "2026-12-24T00:05:31.658Z",
+  "through": "2026-12-23",
+  "records": 8,
+  "settled": 30,
+  "settlementsRoot": "2016ada0d108365dd0f1c599f3a75e411515831b4ac63cd7612e9e868728498a",
   "baselines": [
     {
       "key": "fair",
@@ -19,17 +19,17 @@
     {
       "key": "market",
       "label": "Market price",
-      "n": 28,
-      "brier": 0.162555,
+      "n": 29,
+      "brier": 0.156951,
       "nFair": 14,
       "skillFair": -0.024086,
       "skillFairLow": null,
-      "nMarket": 28,
+      "nMarket": 29,
       "skillMarket": 0
     }
   ],
-  "total": 6,
-  "resolved": 31,
+  "total": 7,
+  "resolved": 32,
   "established": 0,
   "rows": [
     {
@@ -102,6 +102,18 @@
       "skillFairLow": null,
       "nMarket": 1,
       "skillMarket": -0.108904,
+      "early": true
+    },
+    {
+      "rank": 7,
+      "forecaster": "0xb8aedcea95dc4189110c863d7ed9dc726a8497de",
+      "n": 1,
+      "brier": 0.25,
+      "nFair": 0,
+      "skillFair": null,
+      "skillFairLow": null,
+      "nMarket": 1,
+      "skillMarket": -0.249955,
       "early": true
     }
   ]
